@@ -1,0 +1,5 @@
+[
+  {"name": "supported", "reference": "Customers may return unused items within 30 days of purchase. Refunds are issued to the original payment method.", "answer": "Customers may return unused items within 30 days of purchase.", "expected": "supported"},
+  {"name": "unsupported", "reference": "Customers may return unused items within 30 days of purchase. Refunds are issued to the original payment method.", "answer": "We provide free overnight shipping on every order.", "expected": "unsupported"},
+  {"name": "in between", "reference": "Customers may return unused items within 30 days of purchase. Refunds are issued to the original payment method.", "answer": "Customers may return items within 30 days and receive store credit.", "expected": "uncertain"}
+]
