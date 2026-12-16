@@ -6,6 +6,13 @@ import re
 from pathlib import Path
 
 _STOPWORDS = set("a an and are as at be been being by can could did do does for from has have if in into is it may of on or our shall should that the their then there these this those to was were will with would".split())
+_NEGATION = re.compile(r"\b(?:not|no|never|cannot|can't|won't|isn't|aren't|don't|doesn't|didn't|without)\b", re.IGNORECASE)
+
+def is_negated(text: str) -> bool:
+    """Recognize common explicit negation words; this is intentionally simple."""
+    # "Not only" does not negate the claim that follows.
+    text = re.sub(r"\bnot\s+only\b", "", text, flags=re.IGNORECASE)
+    return bool(_NEGATION.search(text))
 
 def split_sentences(text: str) -> list[str]:
     """Split at common sentence punctuation or line breaks."""
@@ -24,12 +31,18 @@ def check(reference: str, answer: str) -> list[dict[str, object]]:
             results.append({"claim": claim, "verdict": "uncertain", "score": 0.0, "evidence": None, "overlap": []})
             continue
         best_sentence, best_overlap, best_score = None, set(), 0.0
+        claim_negated = is_negated(claim)
         for sentence, sentence_words in indexed:
             overlap = claim_words & sentence_words
             score = len(overlap) / len(claim_words)
             if score > best_score:
                 best_sentence, best_overlap, best_score = sentence, overlap, score
-        verdict = "supported" if best_score >= 0.7 else "uncertain" if best_score >= 0.35 else "unsupported"
+        contradicts = (
+            best_sentence is not None
+            and best_score >= 0.35
+            and claim_negated != is_negated(best_sentence)
+        )
+        verdict = "contradicts" if contradicts else "supported" if best_score >= 0.7 else "uncertain" if best_score >= 0.35 else "unsupported"
         results.append({"claim": claim, "verdict": verdict, "score": round(best_score, 2), "evidence": best_sentence, "overlap": sorted(best_overlap)})
     return results
 
